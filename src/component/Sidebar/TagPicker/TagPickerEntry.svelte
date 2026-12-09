@@ -22,7 +22,10 @@
 >
 	<div class="tag">
 		<div class="leftSide">
-			<TagPickerCheckBox {tagName} checkboxState={checkboxState ?? 'unselected'} {onCheck}
+			<TagPickerCheckBox
+				{tagName}
+				checkboxState={checkboxState ?? 'unselected'}
+				onCheck={/*handled by the whole button not here*/ () => {}}
 			></TagPickerCheckBox>
 			<label for="tag-{tagName}">
 				<div class="tagName" id="tag-{tagName}">

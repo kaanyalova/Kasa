@@ -17,7 +17,7 @@ impl ModelManager {
     pub fn ocr_images(
         &self,
         model_name: &str,
-        image_paths: &Vec<PathBuf>,
+        image_paths: &Vec<Option<PathBuf>>,
     ) -> Result<Vec<Option<Vec<TextRegion>>>> {
         let job_id = self.next_job_id();
         assert!(self.is_onnx_rt_loaded);
@@ -44,6 +44,7 @@ impl ModelManager {
             let (indices_of_original_array, valid_images): (Vec<_>, Vec<_>) = image_batch
                 .iter()
                 .enumerate()
+                .filter_map(|(i, p)| p.as_ref().map(|p| (i, p)))
                 .filter(|(_i, p)| p.exists())
                 .filter_map(|(i, p)| load_image(p).ok().map(|img| (i, img)))
                 .unzip();

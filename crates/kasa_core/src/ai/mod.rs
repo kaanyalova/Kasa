@@ -1,16 +1,16 @@
 use std::path::Path;
-use std::{collections::HashMap, path::PathBuf, sync::Arc};
-
-use anyhow::{Context, Result, anyhow, bail};
-use kasa_ai::model_manager::{AiProgress, ModelManager};
-use kasa_ai::model_sources::ModelDownloadProgress;
-use log::{debug, error, info};
-use sqlx::{Pool, Sqlite};
-use tokio::sync::mpsc;
+use std::{path::PathBuf, sync::Arc};
 
 use crate::config::global_config::{GlobalConfig, get_config_impl};
 use crate::db::schema::OcrData;
 use crate::downloaders::download_queue::DownloadJob;
+use anyhow::{Context, Result, anyhow, bail};
+use kasa_ai::model_manager::{AiProgress, ModelManager};
+use kasa_ai::model_sources::ModelDownloadProgress;
+use log::{debug, error, info};
+use sqlx::{Pool, QueryBuilder, Sqlite};
+use tokio::sync::mpsc;
+use tokio::task::spawn_blocking;
 
 pub mod model_download_queue;
 pub mod ocr_types;
@@ -108,7 +108,7 @@ impl AiWorker {
         self.config = Some(config);
     }
 
-    pub async fn run<F>(
+    pub async fn run(
         &mut self,
         mut jobs_rx: mpsc::Receiver<AIJob>,
         on_update: impl Fn(AiStateUpdate) + Send + Sync + Clone + 'static,
@@ -170,10 +170,51 @@ async fn process_ai_job(
     result
 }
 
+/// the result vec keeps the indices as the input if the file doesn't exist
+/// for some reason its None if it does its the first valid path
+async fn get_valid_path_for_hashes(
+    hashes: &Vec<String>,
+    db: &Pool<Sqlite>,
+) -> Result<Vec<Option<PathBuf>>> {
+    if hashes.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    // one row per stored path, rows grouped per input hash in input order
+    let mut builder: QueryBuilder<Sqlite> = QueryBuilder::new("SELECT i.idx, p.path FROM (");
+    let mut separated = builder.separated(" UNION ALL ");
+    for (idx, hash) in hashes.iter().enumerate() {
+        separated
+            .push("SELECT ")
+            .push_bind(hash)
+            .push(" AS hash, ")
+            .push_bind(idx as i64)
+            .push(" AS idx");
+    }
+    separated.push_unseparated(") i LEFT JOIN Path p ON p.hash = i.hash ORDER BY i.idx");
+
+    let rows: Vec<(i64, Option<String>)> = builder.build_query_as().fetch_all(db).await?;
+
+    let mut result: Vec<Option<PathBuf>> = vec![None; hashes.len()];
+
+    for (idx, path) in rows {
+        let slot = &mut result[idx as usize];
+
+        if slot.is_none() {
+            *slot = path.map(PathBuf::from).filter(|p| p.exists());
+        }
+    }
+
+    Ok(result)
+}
+
+/// the items are file hashes
 async fn process_ocr_job(
     ai_worker: &mut AiWorker,
     config: &GlobalConfig,
     items: Vec<String>,
+    db: &Pool<Sqlite>,
+    thumbs_db: &Pool<Sqlite>,
 ) -> Result<()> {
     let model_name = config.ai.ocr_model.clone();
 
@@ -189,6 +230,11 @@ async fn process_ocr_job(
     {
         return Err(anyhow!("model {} is not downloaded", model_name));
     }
+
+    let file_paths = get_valid_path_for_hashes(&items, db).await?;
+    let regions = spawn_blocking(move || manager.ocr_images(&model_name, &file_paths)).await??;
+
+    for (hash, region) in items.iter().zip(regions) {}
 
     //let regions =
     //    tokio::task::spawn_blocking(move || manager.ocr_images(&model_name, &items)).await??;

@@ -216,6 +216,9 @@ async reloadExtractors() : Promise<void> {
 },
 async getValidPath(hash: string) : Promise<string> {
     return await TAURI_INVOKE("get_valid_path", { hash });
+},
+async newLinuxFilePickerDialogSingleFolderSelect() : Promise<string> {
+    return await TAURI_INVOKE("new_linux_file_picker_dialog_single_folder_select");
 }
 }
 

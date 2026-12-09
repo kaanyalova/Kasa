@@ -15,6 +15,7 @@ import uniffi.kasa_core.DateOrderCriteria
 import uniffi.kasa_core.Media
 import uniffi.kasa_core.ResolutionOrderCriteria
 import uniffi.kasa_core.SearchCriteria
+import uniffi.kasa_core.SpecialSearch
 
 /**
  * Owns the search result so it survives navigation and configuration changes. Everything else is
@@ -58,6 +59,7 @@ class MediaViewModel(nativeClient: NativeClient) : ViewModel() {
                             orderByResolution = ResolutionOrderCriteria.NONE,
                             dateRange = null,
                             favoritesOnly = false,
+                            specialSearch = SpecialSearch.None
                         )
                     )
                     isLoading = false

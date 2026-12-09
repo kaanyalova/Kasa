@@ -125,6 +125,7 @@
 		<div
 			class="nameInfoBox"
 			style="transform: translate3d({offset_x}px, {height}px, 0px); width: {width}px; height: 30px"
+			title={await getMediaName()}
 		>
 			{#await getMediaName() then name}
 				{name}

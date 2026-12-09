@@ -8,7 +8,7 @@
 <li class="downloaderRow">
 	<div class="progressBarContainer">
 		<div class="topPart">
-			<a href="url" class="urlText">{url}</a>
+			<a href="url" class="urlText" title={url}>{url}</a>
 			<div class="extractor">{extractorName}</div>
 		</div>
 
@@ -23,7 +23,10 @@
 			</div>
 
 			<div class="bottomRowRightSide">
+				<!--TODO download cancellation-->
+				<!--
 				<button class="cancelButton">Cancel</button>
+			-->
 			</div>
 		</div>
 	</div>
@@ -97,5 +100,6 @@
 		position: relative;
 		top: 4px;
 		border: 1px solid var(--secondary-alt);
+		background-color: var(--background);
 	}
 </style>

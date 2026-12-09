@@ -1222,6 +1222,14 @@ data class AiConfig (
     var `onnxRtPath`: kotlin.String
     , 
     var `modelsBasePath`: kotlin.String
+    , 
+    var `ocrModel`: kotlin.String
+    , 
+    var `wdvModel`: kotlin.String
+    , 
+    var `imageEmbeddingModel`: kotlin.String
+    , 
+    var `textEmbeddingModel`: kotlin.String
     
 ){
     
@@ -1240,17 +1248,29 @@ public object FfiConverterTypeAiConfig: FfiConverterRustBuffer<AiConfig> {
         return AiConfig(
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
         )
     }
 
     override fun allocationSize(value: AiConfig) = (
             FfiConverterString.allocationSize(value.`onnxRtPath`) +
-            FfiConverterString.allocationSize(value.`modelsBasePath`)
+            FfiConverterString.allocationSize(value.`modelsBasePath`) +
+            FfiConverterString.allocationSize(value.`ocrModel`) +
+            FfiConverterString.allocationSize(value.`wdvModel`) +
+            FfiConverterString.allocationSize(value.`imageEmbeddingModel`) +
+            FfiConverterString.allocationSize(value.`textEmbeddingModel`)
     )
 
     override fun write(value: AiConfig, buf: ByteBuffer) {
             FfiConverterString.write(value.`onnxRtPath`, buf)
             FfiConverterString.write(value.`modelsBasePath`, buf)
+            FfiConverterString.write(value.`ocrModel`, buf)
+            FfiConverterString.write(value.`wdvModel`, buf)
+            FfiConverterString.write(value.`imageEmbeddingModel`, buf)
+            FfiConverterString.write(value.`textEmbeddingModel`, buf)
     }
 }
 
@@ -2018,6 +2038,8 @@ data class SearchCriteria (
     var `dateRange`: DateRange?
     , 
     var `favoritesOnly`: kotlin.Boolean
+    , 
+    var `specialSearch`: SpecialSearch
     
 ){
     
@@ -2041,6 +2063,7 @@ public object FfiConverterTypeSearchCriteria: FfiConverterRustBuffer<SearchCrite
             FfiConverterTypeResolutionOrderCriteria.read(buf),
             FfiConverterOptionalTypeDateRange.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterTypeSpecialSearch.read(buf),
         )
     }
 
@@ -2051,7 +2074,8 @@ public object FfiConverterTypeSearchCriteria: FfiConverterRustBuffer<SearchCrite
             FfiConverterTypeDateOrderCriteria.allocationSize(value.`orderByDate`) +
             FfiConverterTypeResolutionOrderCriteria.allocationSize(value.`orderByResolution`) +
             FfiConverterOptionalTypeDateRange.allocationSize(value.`dateRange`) +
-            FfiConverterBoolean.allocationSize(value.`favoritesOnly`)
+            FfiConverterBoolean.allocationSize(value.`favoritesOnly`) +
+            FfiConverterTypeSpecialSearch.allocationSize(value.`specialSearch`)
     )
 
     override fun write(value: SearchCriteria, buf: ByteBuffer) {
@@ -2062,6 +2086,7 @@ public object FfiConverterTypeSearchCriteria: FfiConverterRustBuffer<SearchCrite
             FfiConverterTypeResolutionOrderCriteria.write(value.`orderByResolution`, buf)
             FfiConverterOptionalTypeDateRange.write(value.`dateRange`, buf)
             FfiConverterBoolean.write(value.`favoritesOnly`, buf)
+            FfiConverterTypeSpecialSearch.write(value.`specialSearch`, buf)
     }
 }
 
@@ -2718,6 +2743,103 @@ public object FfiConverterTypeResolutionOrderCriteria: FfiConverterRustBuffer<Re
 
     override fun write(value: ResolutionOrderCriteria, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+sealed class SpecialSearch {
+    
+    object None : SpecialSearch()
+    
+    
+    data class OcrText(
+        val v1: kotlin.String) : SpecialSearch()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class Embedding(
+        val v1: kotlin.String) : SpecialSearch()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSpecialSearch : FfiConverterRustBuffer<SpecialSearch>{
+    override fun read(buf: ByteBuffer): SpecialSearch {
+        return when(buf.getInt()) {
+            1 -> SpecialSearch.None
+            2 -> SpecialSearch.OcrText(
+                FfiConverterString.read(buf),
+                )
+            3 -> SpecialSearch.Embedding(
+                FfiConverterString.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: SpecialSearch): ULong = when(value) {
+        is SpecialSearch.None -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is SpecialSearch.OcrText -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.v1)
+            )
+        }
+        is SpecialSearch.Embedding -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.v1)
+            )
+        }
+    }
+
+    override fun write(value: SpecialSearch, buf: ByteBuffer) {
+        when(value) {
+            is SpecialSearch.None -> {
+                buf.putInt(1)
+                Unit
+            }
+            is SpecialSearch.OcrText -> {
+                buf.putInt(2)
+                FfiConverterString.write(value.v1, buf)
+                Unit
+            }
+            is SpecialSearch.Embedding -> {
+                buf.putInt(3)
+                FfiConverterString.write(value.v1, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
     }
 }
 

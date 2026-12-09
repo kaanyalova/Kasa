@@ -28,7 +28,12 @@
 </script>
 
 <div class="tagPickerCheckBox">
-	<button class="checkBox" onclick={() => onClick()} oncontextmenu={(e) => onContextMenu(e)}>
+	<button
+		class="checkBox"
+		onclick={() => onClick()}
+		oncontextmenu={(e) => onContextMenu(e)}
+		class:active={checkboxState === 'selected' || checkboxState === 'exclude'}
+	>
 		{#if checkboxState === 'selected'}
 			<span class="icon-[material-symbols--check] w-4 h-4"></span>
 		{:else if checkboxState === 'exclude'}
@@ -44,6 +49,12 @@
 		justify-content: center;
 		margin-right: 8px;
 	}
+
+	.active {
+		border: 1px solid var(--accent) !important;
+		/*background-color: color-mix(in srgb, var(--secondary-alt) 80%, var(--text) 20%) !important; */
+	}
+
 	.checkBox {
 		height: 20px;
 		width: 20px;
@@ -53,5 +64,9 @@
 		fill: var(--text);
 		border: 1px solid var(--border-on-secondary-alt);
 		background-color: var(--secondary-alt);
+	}
+
+	.checkBox:hover {
+		background-color: color-mix(in srgb, var(--secondary-alt) 80%, var(--text) 20%) !important;
 	}
 </style>

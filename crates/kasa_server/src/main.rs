@@ -93,9 +93,7 @@ async fn main() {
             let thumbs_db = thumbs_pool.clone();
 
             tokio::spawn(async move {
-                if let Err(e) =
-                    run_downloader(db, thumbs_db, config, rx_download_job, on_update).await
-                {
+                if let Err(e) = run_downloader(db, thumbs_db, rx_download_job, on_update).await {
                     error!("downloader failed: {e}");
                 }
             });

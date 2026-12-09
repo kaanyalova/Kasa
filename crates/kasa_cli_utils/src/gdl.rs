@@ -47,15 +47,7 @@ pub async fn gdl(url: &str) {
     let (_job_tx, rx) = job_channel();
 
     tokio::spawn(async move {
-        if let Err(e) = run_downloader(
-            pool.clone(),
-            pool_thumbs.clone(),
-            config.clone(),
-            rx,
-            on_update,
-        )
-        .await
-        {
+        if let Err(e) = run_downloader(pool.clone(), pool_thumbs.clone(), rx, on_update).await {
             eprintln!("downloader failed: {e}");
         }
     });

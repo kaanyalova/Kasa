@@ -11,6 +11,7 @@ import uniffi.kasa_core.GlobalConfig
 import uniffi.kasa_core.Media
 import uniffi.kasa_core.ResolutionOrderCriteria
 import uniffi.kasa_core.SearchCriteria
+import uniffi.kasa_core.SpecialSearch
 import java.nio.file.Files
 import java.nio.file.Paths
 
@@ -77,7 +78,8 @@ class NativeClient {
             orderByDate = DateOrderCriteria.NEWEST_FIRST,
             orderByResolution = ResolutionOrderCriteria.NONE,
             dateRange = null,
-            favoritesOnly = false
+            favoritesOnly = false,
+            specialSearch = SpecialSearch.None
         )
 
         return inner.search(criteria)

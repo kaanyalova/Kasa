@@ -15,8 +15,9 @@
 	}
 
 	let thumbnailScaleDisplay = $state(InfiniteMediaStore.getThumbnailScale());
-
 	let thumbnailScaleTimer: number = 0;
+	let ordering: string = $state('');
+
 	function onChangeThumbnailScale(scale: number) {
 		thumbnailScaleDisplay = scale;
 		clearTimeout(thumbnailScaleTimer);
@@ -25,6 +26,8 @@
 			commands.setConfigValueF64('Layout', 'thumbnail_scale', scale);
 		}, 200);
 	}
+
+	function onSelectOrdering() {}
 </script>
 
 <dialog class="layoutMenu" open>
@@ -44,15 +47,16 @@
 
 		<li class="layoutMenuItem">
 			<div class="scaleContainer">
-				<div class="scaleLabel">Thumbnail Scale</div>
+				<label class="label" for="thumnailScaleSlider">Thumbnail Scale</label>
 
 				<div class="scaleContent">
-					<div class="scaleIcon">
+					<div class="scaleIcon" aria-hidden="true">
 						<span class="icon-[material-symbols--photo-size-select-small] w-5 h-5"></span>
 					</div>
 
 					<div class="thumbnailScaleSliderContainer">
 						<input
+							id="thumnailScaleSlider"
 							class="thumbnailScaleSlider"
 							type="range"
 							min="0.5"
@@ -71,11 +75,99 @@
 			</div>
 		</li>
 
-		<li class="layoutMenuItem"></li>
+		<li class="layoutMenuItem">
+			<div class="selectOrdering">
+				<label class="label" for="orderSelect"> Order items by </label>
+				<span class="selectDownIcon" aria-hidden="true"> ▼ </span>
+				<span class="selectIcon" aria-hidden="true">
+					<span class="icon-[material-symbols--sort] innerSelectIcon"></span>
+				</span>
+
+				<select class="orderSelect" name="" id="orderSelect">
+					<option value="resolution">Resolution</option>
+					<option value="newest_first">Newest First</option>
+					<option value="oldest_first">Oldest First</option>
+				</select>
+			</div>
+		</li>
 	</ul>
 </dialog>
 
 <style lang="scss">
+	.selectOrdering {
+		display: flex;
+		flex-direction: column;
+		flex-grow: 1;
+		position: relative;
+	}
+
+	.selectDownIcon {
+		width: 25px;
+		height: 24px;
+		background-color: var(--secondary-alt);
+		position: absolute;
+		font-size: 10px;
+		top: 25px;
+		right: 1px;
+		align-self: flex-end;
+		text-align: center;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.selectIcon {
+		width: 26px;
+		height: 26px;
+		background-color: var(--accent);
+		position: absolute;
+		top: 24px;
+		border: 1px solid var(--accent-border);
+	}
+
+	.innerSelectIcon {
+		color: var(--text-opposite);
+	}
+
+	/*
+	this only works on webkit and chrome, not firefox yet, doesn't matter as theres no firefox based webviews
+	*/
+	select,
+	::picker(select) {
+		appearance: base-select;
+	}
+
+	.orderSelect option {
+		background-color: var(--background);
+		border: 1px solid var(--secondary-alt);
+		outline: none;
+		color: var(--text);
+		font-size: medium;
+		padding-left: 4px;
+	}
+
+	.orderSelect option:hover {
+		background-color: var(--secondary-alt);
+		border: 1px solid var(--primary);
+	}
+	.orderSelect:hover {
+		border: 1px solid var(--primary);
+	}
+
+	.orderSelect option::checkmark {
+		content: 'X';
+		padding-left: 4px;
+	}
+
+	.orderSelect {
+		cursor: pointer;
+		background-color: var(--background);
+		border: 1px solid var(--secondary-alt);
+		outline: none;
+		flex-grow: 1;
+		padding-left: calc(26px + 4px);
+	}
+
 	.layoutMenu {
 		width: 300px;
 		height: 200px;
@@ -148,9 +240,11 @@
 		width: 100%;
 	}
 
-	.scaleLabel {
+	.label {
+		display: block;
 		text-align: left;
 		font-size: smaller;
+		margin: 2px;
 	}
 
 	.scaleContainer {

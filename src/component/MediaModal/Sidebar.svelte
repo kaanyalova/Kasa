@@ -149,7 +149,7 @@
 	}
 
 	.header {
-		padding-left: 4px;
+		padding-left: 8px;
 		padding-right: 4px;
 		display: flex;
 		align-items: center;

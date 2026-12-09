@@ -148,7 +148,9 @@ async fn process_ai_job(
         AIJob::Download(job) => {
             process_download_job(ai_worker, &config, &db, &thumbs_db, job).await
         }
-        AIJob::OcrImageBatch(images) => process_ocr_job(ai_worker, &config, images).await,
+        AIJob::OcrImageBatch(images) => {
+            process_ocr_job(ai_worker, &config, images, &db, &thumbs_db).await
+        }
         AIJob::ImageEmbeddingBatch(images) => {
             process_image_embedding_job(ai_worker, &config, &db, &thumbs_db, images).await
         }

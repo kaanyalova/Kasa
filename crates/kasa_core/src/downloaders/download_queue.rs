@@ -14,6 +14,7 @@ use std::sync::Arc;
 use tokio::sync::mpsc;
 
 use crate::config::global_config::GlobalConfig;
+use crate::config::global_config::get_config_impl;
 use crate::config::global_config::get_tag_extractors_dir;
 use crate::downloaders::gallery_dl::{download_and_index_impl, hash_url};
 
@@ -41,7 +42,6 @@ pub fn job_channel() -> (mpsc::Sender<DownloaderJob>, mpsc::Receiver<DownloaderJ
 pub async fn run<F>(
     db: Pool<Sqlite>,
     thumbs_db: Pool<Sqlite>,
-    config: GlobalConfig,
     mut rx: mpsc::Receiver<DownloaderJob>,
     on_update: F,
 ) -> Result<()>
@@ -65,7 +65,6 @@ where
                     &downloader_worker,
                     &db,
                     &thumbs_db,
-                    &config,
                     &extractors,
                     &on_update,
                     job,
@@ -89,7 +88,6 @@ async fn process_download_job<F>(
     downloader_worker: &Arc<GalleryDlDownloadWorker>,
     db: &Pool<Sqlite>,
     thumbs_db: &Pool<Sqlite>,
-    config: &GlobalConfig,
     extractors: &Arc<Vec<Box<dyn TagExtractor + Send + Sync>>>,
     on_update: &F,
     job: DownloadJob,
@@ -102,6 +100,7 @@ async fn process_download_job<F>(
         move |hash: String| on_update(DownloaderStateUpdate::OnDone(hash))
     };
 
+    let config = get_config_impl();
     let output_path = config.downloader.output_path.clone();
 
     if let Err(e) = download_and_index_impl(

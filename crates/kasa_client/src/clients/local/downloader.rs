@@ -72,10 +72,9 @@ impl LocalDownloader {
         };
 
         let (tx, rx) = job_channel();
-        let config = config.clone();
 
         tokio::spawn(async move {
-            if let Err(e) = run_downloader(db, thumbs_db, config, rx, on_update).await {
+            if let Err(e) = run_downloader(db, thumbs_db, rx, on_update).await {
                 eprintln!("downloader failed: {e}");
             }
         });

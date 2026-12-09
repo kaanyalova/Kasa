@@ -37,6 +37,7 @@ use downloaders::reload_extractors;
 use file_picker::new_linux_file_picker_dialog_file_select;
 use file_picker::new_linux_file_picker_dialog_multiple_folder_select;
 use file_picker::new_linux_file_picker_dialog_save_file;
+use file_picker::new_linux_file_picker_dialog_single_folder_select;
 use file_picker::open_file_manager_with_file_selected;
 use image::get_thumbnail_from_db;
 use index::cleanup_unreferenced_files;
@@ -222,6 +223,7 @@ pub fn run() {
                 set_extractor_contents,
                 reload_extractors,
                 get_valid_path,
+                new_linux_file_picker_dialog_single_folder_select,
             ]
         })
         .events(collect_events![

@@ -8,10 +8,16 @@
 	import { stat } from '@tauri-apps/plugin-fs';
 	import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 	import DownloaderRow from './DownloaderRow.svelte';
+	import { configDir } from '@tauri-apps/api/path';
+	import {
+		openFilePickerWithSelectDialog,
+		openFilePickerWithSingleFolderSelection
+	} from '$lib/openFilePicker';
 
 	let downloadStatuses: Record<string, GalleryDlStatus> = $state({});
 	let downloadBox = $state('');
 	let unlistenFn: UnlistenFn | undefined;
+	let outputPath = $state('');
 
 	async function onDownload() {
 		await commands.queueDownloadJob(downloadBox);
@@ -22,6 +28,8 @@
 		events.downloaderProgressUpdatedEvent.listen(async () => {
 			downloadStatuses = await commands.getDownloaderStatuses();
 		});
+
+		await getGalleryDlOutputFolder();
 	});
 
 	async function onOpenGalleryDlConfigFile() {
@@ -30,6 +38,21 @@
 
 		if (path) {
 			await commands.openWithSystemDefaultApp(path);
+		}
+	}
+
+	async function getGalleryDlOutputFolder() {
+		const config = await commands.getConfig();
+		outputPath = config.Downloader.output_path;
+	}
+
+	async function setGalleryDlOutputPath() {
+		const selection = await openFilePickerWithSingleFolderSelection();
+		console.log(`selected the ${selection} folder as the gallery-dl output dir`);
+
+		if (selection) {
+			await commands.setConfigValueStr('Downloader', 'output_path', selection);
+			await getGalleryDlOutputFolder();
 		}
 	}
 
@@ -61,6 +84,11 @@
 					bind:value={downloadBox}
 				/>
 			</div>
+			<div class="galleryDlDownloadOutputBox">
+				<span class="outputPathLabel">Files will be downloaded to</span>
+				<!--Do i want something else then the title popup?-->
+				<span class="code outputPath" title={outputPath}>{outputPath}</span>
+			</div>
 
 			<div class="downloadStatusesTitle">Downloads</div>
 			<div class="downloadStatuses">
@@ -85,6 +113,9 @@
 			<button class="galleryDlConfigButton" onclick={onOpenGalleryDlConfigFile}>
 				Open gallery_dl config
 			</button>
+			<button class="galleryDlConfigButton" onclick={setGalleryDlOutputPath}
+				>Set download directory</button
+			>
 
 			<div class="versions">
 				<span class="code">gallery_dl</span> version <span class="code"> 1.32.9</span>
@@ -108,6 +139,34 @@
 </div>
 
 <style>
+	.galleryDlDownloadOutputBox {
+		color: var(--text);
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		min-width: 0;
+		font-size: 11pt;
+	}
+
+	.outputPathLabel {
+		flex: none;
+		white-space: nowrap;
+	}
+
+	.outputPath {
+		flex: 0 1 auto;
+		min-width: 0;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	/*
+	.galleryDlDownloadOutputBox:hover {
+		overflow: auto !important;
+		white-space: normal;
+		word-break: break-all;
+	}*/
+
 	.downloadButton {
 		padding: 4px;
 		background-color: var(--accent);
@@ -254,6 +313,7 @@
 
 	.downloadStatusesTitle {
 		color: var(--text);
+		font-weight: bold;
 	}
 
 	.multicolorRows :global(li:nth-child(2n)) {

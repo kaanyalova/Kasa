@@ -1,7 +1,6 @@
 import { commands } from './tauri_bindings';
 import { platform } from '@tauri-apps/plugin-os';
 import type { TauriEvent } from '@tauri-apps/api/event';
-import { comma } from 'postcss/lib/list';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { error } from '@tauri-apps/plugin-log';
 
@@ -15,9 +14,8 @@ export async function openFilePickerWithMultipleFolderSelection(): Promise<Array
 		const files = await commands.newLinuxFilePickerDialogMultipleFolderSelect();
 		return files.map((it) => decodeURI(it));
 	} else {
-		// The ts definition is just wrong
-		const path: string | Array<string> | null = await open({
-			multiple: false,
+		const path = await open({
+			multiple: true,
 			directory: true
 		});
 
@@ -30,8 +28,26 @@ export async function openFilePickerWithMultipleFolderSelection(): Promise<Array
 		if (typeof path == undefined) {
 			return [];
 		}
-		return [decodeURI(path!!)];
 	}
+
+	return [];
+}
+
+export async function openFilePickerWithSingleFolderSelection(): Promise<string | null> {
+	const os = platform();
+	if (os === 'linux') {
+		const file = await commands.newLinuxFilePickerDialogSingleFolderSelect();
+		return decodeURI(file);
+	} else {
+		const path = await open({
+			multiple: false,
+			directory: true
+		});
+
+		return path;
+	}
+
+	return null;
 }
 
 export async function openFilePickerWithSaveDialog(

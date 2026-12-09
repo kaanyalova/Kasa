@@ -34,7 +34,7 @@
 
 {#await commands.getMediaSources(hash) then sources}
 	{#if sources.length !== 0}
-		Import Info
+		<div class="title">Import Info</div>
 	{/if}
 
 	{#each sources as source}
@@ -136,5 +136,9 @@
 
 	.noColoredRow {
 		background-color: var(--background) !important;
+	}
+
+	.title {
+		padding-left: 8px;
 	}
 </style>

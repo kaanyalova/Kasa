@@ -30,6 +30,8 @@ pub async fn new_linux_file_picker_dialog_multiple_folder_select() -> Vec<String
     vec![]
 }
 
+#[tauri::command(async)]
+#[specta::specta]
 pub async fn new_linux_file_picker_dialog_single_folder_select() -> String {
     #[cfg(target_os = "linux")]
     {

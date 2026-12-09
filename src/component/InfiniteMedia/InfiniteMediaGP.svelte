@@ -186,7 +186,7 @@
 			>
 				{#snippet item({ style, index })}
 					<div class="mediaRow" {style}>
-						{#each values[index].images as image}
+						{#each values[index].images as image (image.hash)}
 							<MediaThumbnail
 								isSelected={false}
 								hash={image.hash}

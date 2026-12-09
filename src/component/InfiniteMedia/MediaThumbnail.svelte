@@ -18,9 +18,9 @@
 
 	let { hash, width, height, offset_x, offset_y }: ImageProps = $props();
 
-	let image: string = $state('');
 	let promise = $derived(getThumbnail(hash));
 	let mediaType = $state('');
+	let mediaName = $state('');
 	let isSelected = $derived(InfiniteMediaStore.selectedHashes.includes(hash));
 
 	/**
@@ -33,8 +33,8 @@
 	}
 
 	onMount(async () => {
-		image = await getThumbnail(hash);
 		mediaType = await commands.getMediaType(hash);
+		mediaName = await commands.getMediaName(hash);
 	});
 
 	function onClick(e: MouseEvent) {
@@ -48,10 +48,6 @@
 	function onClickOutside(node: Node, onEventFunction: any) {
 		//clickOutsideExcludingTagName(node, onEventFunction, 'IMG');
 		clickOutsideClass(node, onEventFunction, 'virtual-list-wrapper');
-	}
-
-	async function getMediaName(): Promise<string> {
-		return commands.getMediaName(hash);
 	}
 
 	async function onDrag(e: DragEvent) {
@@ -125,11 +121,9 @@
 		<div
 			class="nameInfoBox"
 			style="transform: translate3d({offset_x}px, {height}px, 0px); width: {width}px; height: 30px"
-			title={await getMediaName()}
+			title={mediaName}
 		>
-			{#await getMediaName() then name}
-				{name}
-			{/await}
+			{mediaName}
 		</div>
 	{/if}
 {/await}

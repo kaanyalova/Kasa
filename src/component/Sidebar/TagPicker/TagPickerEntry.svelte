@@ -53,8 +53,12 @@
 		margin-left: auto;
 		min-width: 42px;
 		color: var(--text);
-		text-align: center;
-		border-radius: 0px 2px 2% 0px;
+		text-align: right;
+		display: flex;
+		align-items: center;
+		flex-direction: row-reverse;
+		border-radius: 0px 2px 2px 0px;
+		padding-right: 4px;
 	}
 
 	.coloredPart {

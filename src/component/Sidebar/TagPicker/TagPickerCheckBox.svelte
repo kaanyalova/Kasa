@@ -3,27 +3,18 @@
 	import type { MouseEventHandler } from 'svelte/elements';
 	import { stat } from '@tauri-apps/plugin-fs';
 	import { trace } from '@tauri-apps/plugin-log';
+	import { onLeftClickState, onRightClickState } from './CheckBoxUtils';
 
 	let { tagName, onCheck, checkboxState }: TagPickerCheckBoxProps = $props();
 
 	function onClick() {
-		if (checkboxState === 'selected') {
-			checkboxState = 'unselected';
-			onCheck(checkboxState, tagName);
-		} else {
-			checkboxState = 'selected';
-			onCheck(checkboxState, tagName);
-		}
+		checkboxState = onLeftClickState(checkboxState);
+		onCheck(checkboxState, tagName);
 	}
 	function onContextMenu(e: Event) {
 		e.preventDefault();
-		if (checkboxState === 'exclude') {
-			checkboxState = 'unselected';
-			onCheck(checkboxState, tagName);
-		} else {
-			checkboxState = 'exclude';
-			onCheck(checkboxState, tagName);
-		}
+		checkboxState = onRightClickState(checkboxState);
+		onCheck(checkboxState, tagName);
 	}
 </script>
 

@@ -1,11 +1,25 @@
 <script lang="ts">
 	import { formatCount, getCountColor } from '$lib/colorUtils';
+	import { onLeftClickState, onRightClickState } from './CheckBoxUtils';
 	import TagPickerCheckBox from './TagPickerCheckBox.svelte';
 
 	let { checkboxState, onCheck, tagName, count, style }: TagPickerEntryProps = $props();
 </script>
 
-<div class="tagPickerEntry" {style}>
+<button
+	class="tagPickerEntry"
+	{style}
+	onclick={(e) => {
+		e.preventDefault();
+		checkboxState = onLeftClickState(checkboxState);
+		onCheck(checkboxState, tagName);
+	}}
+	oncontextmenu={(e) => {
+		e.preventDefault();
+		checkboxState = onRightClickState(checkboxState);
+		onCheck(checkboxState, tagName);
+	}}
+>
 	<div class="tag">
 		<div class="leftSide">
 			<TagPickerCheckBox {tagName} checkboxState={checkboxState ?? 'unselected'} {onCheck}
@@ -26,9 +40,13 @@
 			style="background-color: {getCountColor(count)};"
 		></div>
 	</div>
-</div>
+</button>
 
 <style>
+	.tagPickerEntry {
+		text-align: start;
+	}
+
 	.leftSide {
 		padding-left: 4px;
 		display: flex;
@@ -47,6 +65,7 @@
 		word-break: break-all;
 		margin-right: 8px;
 		width: 150px;
+		cursor: pointer;
 	}
 
 	.count {
@@ -66,5 +85,9 @@
 		position: relative;
 		min-height: 26px;
 		aspect-ratio: auto;
+	}
+
+	.tagPickerEntry:hover :global(.checkBox) {
+		background-color: color-mix(in srgb, var(--secondary-alt) 80%, var(--text) 20%) !important;
 	}
 </style>
